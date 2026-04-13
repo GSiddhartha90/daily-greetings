@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Greetings 🎉 — Fresh Vibes for Your Team</title>
+  <meta name="description" content="A new greeting for every team member, every single day!" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fade-in 0.5s ease-out forwards;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-6px); }
+    }
+    .animate-float { animation: float 3s ease-in-out infinite; }
+
+    /* Walmart-inspired gradient */
+    .wm-gradient {
+      background: linear-gradient(135deg, #0053e2 0%, #003da5 50%, #ffc220 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-800">
+
+  <!-- Header -->
+  <header class="wm-gradient text-white py-8 px-4 shadow-lg">
+    <div class="max-w-4xl mx-auto text-center">
+      <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight animate-float">
+        👋 Daily Greetings
+      </h1>
+      <p class="mt-2 text-lg text-blue-100 font-medium" id="date-label">Loading...</p>
+      <p class="mt-1 text-sm text-blue-200">A fresh greeting for each team member, every single day!</p>
+    </div>
+  </header>
+
+  <!-- Action Bar -->
+  <div class="max-w-4xl mx-auto px-4 py-4 flex flex-wrap items-center justify-center gap-3">
+    <button onclick="shufflePreview()"
+      class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold
+      bg-white border-2 border-gray-200 text-gray-700 hover:border-[#0053e2]
+      hover:text-[#0053e2] shadow-sm hover:shadow transition-all duration-200"
+      aria-label="Shuffle greetings preview">
+      🎲 Shuffle Preview
+    </button>
+    <button onclick="renderApp()"
+      class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold
+      bg-white border-2 border-gray-200 text-gray-700 hover:border-green-600
+      hover:text-green-700 shadow-sm hover:shadow transition-all duration-200"
+      aria-label="Reset to today's greetings">
+      📅 Today's Greetings
+    </button>
+    <button onclick="openSettings()"
+      class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold
+      bg-[#0053e2] text-white hover:bg-[#003da5] shadow-sm hover:shadow
+      transition-all duration-200"
+      aria-label="Edit team members">
+      ⚙️ Edit Team
+    </button>
+  </div>
+
+  <!-- Cards -->
+  <main class="max-w-4xl mx-auto px-4 pb-12">
+    <div id="cards-container"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center py-6 text-sm text-gray-400">
+    Made with 🐶 & ❤️ — Come back tomorrow for new greetings!
+  </footer>
+
+  <!-- Edit Single Member Modal -->
+  <div id="edit-modal"
+    class="hidden fixed inset-0 z-50 items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+    role="dialog" aria-modal="true" aria-label="Edit team member name">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 animate-fade-in">
+      <h2 class="text-xl font-bold text-gray-800 mb-4">✏️ Edit Name</h2>
+      <form id="edit-form">
+        <input id="edit-input" type="text" maxlength="40" required
+          class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 
+          focus:border-[#0053e2] focus:ring-2 focus:ring-blue-200 outline-none 
+          text-lg transition-all" 
+          aria-label="Team member name" />
+        <div class="flex gap-3 mt-5">
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-[#0053e2] text-white font-semibold
+            hover:bg-[#003da5] transition-colors">
+            Save
+          </button>
+          <button type="button" onclick="closeEditModal()"
+            class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-600 font-semibold
+            hover:bg-gray-200 transition-colors">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Bulk Edit) -->
+  <div id="settings-modal"
+    class="hidden fixed inset-0 z-50 items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+    role="dialog" aria-modal="true" aria-label="Edit all team members">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 animate-fade-in max-h-[90vh] overflow-y-auto">
+      <h2 class="text-xl font-bold text-gray-800 mb-1">⚙️ Team Settings</h2>
+      <p class="text-sm text-gray-500 mb-5">Name your squad — names are saved in your browser.</p>
+      <div id="settings-inputs" class="space-y-3"></div>
+      <div class="flex gap-3 mt-6">
+        <button onclick="saveSettings()"
+          class="flex-1 py-2.5 rounded-xl bg-[#0053e2] text-white font-semibold
+          hover:bg-[#003da5] transition-colors">
+          💾 Save All
+        </button>
+        <button onclick="closeSettings()"
+          class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-600 font-semibold
+          hover:bg-gray-200 transition-colors">
+          Cancel
+        </button>
+      </div>
+      <button onclick="resetTeam()"
+        class="mt-3 w-full py-2 rounded-xl text-sm text-red-500 hover:bg-red-50 
+        transition-colors font-medium">
+        🔄 Reset to Defaults
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
